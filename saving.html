@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>365-Day Rupee Saving Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #eef1f5;
+      --text: #16181d;
+      --muted: #5c6370;
+      --border: #dfe3ea;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --done-bg: #dcfce7;
+      --done-text: #166534;
+      --done-border: #86efac;
+      --danger: #b91c1c;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --surface: #171a21;
+        --surface-muted: #20242e;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #2a303c;
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.14);
+        --done-bg: rgba(34, 197, 94, 0.16);
+        --done-text: #86efac;
+        --done-border: rgba(74, 222, 128, 0.35);
+        --danger: #f87171;
+        --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 14px 48px;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button, .btn-label {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover, .btn-label:hover {
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      color: var(--danger);
+    }
+
+    input[type="number"], input[type="search"] {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      width: 145px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 8px;
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .tile .amt {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .tile .tag {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .tile.done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+      color: var(--done-text);
+    }
+
+    .tile.done .amt {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      opacity: 0.82;
+    }
+
+    .tile.done .tag {
+      color: var(--done-text);
+      opacity: 0.85;
+    }
+
+    .tile.highlight {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .log-section {
+      margin-top: 20px;
+    }
+
+    .log-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-list li:last-child {
+      border-bottom: none;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>365-Day Rupee Saving Tracker</h1>
+        <p class="subtitle">Pick any amount from ₹1 to ₹365 to cross it off when you save it.</p>
+      </div>
+      <div class="status-pill" id="saveStatus">Saved locally</div>
+    </header>
+
+    <section class="stats" aria-label="Summary statistics">
+      <div class="card">
+        <div class="stat-label">Total Saved</div>
+        <div class="stat-value" id="totalSaved">₹0</div>
+        <div class="stat-sub" id="savedPct">0.0% of ₹66,795</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Remaining Goal</div>
+        <div class="stat-value" id="totalRemaining">₹66,795</div>
+        <div class="stat-sub" id="daysRemaining">365 amounts left</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Completed Days</div>
+        <div class="stat-value" id="daysDone">0 / 365</div>
+        <div class="stat-sub" id="lastAction">No entries yet</div>
+      </div>
+    </section>
+
+    <section class="progress-wrap">
+      <div class="progress-header">
+        <span>Challenge Progress</span>
+        <span id="progressLabel">₹0 / ₹66,795</span>
+      </div>
+      <div class="bar">
+        <div class="bar-fill" id="progressBar"></div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Controls">
+      <div class="group" id="filterGroup">
+        <button type="button" data-filter="all" class="active">All (365)</button>
+        <button type="button" data-filter="remaining">Remaining</button>
+        <button type="button" data-filter="done">Crossed Off</button>
+      </div>
+
+      <div class="group">
+        <input type="search" id="searchInput" placeholder="Jump to ₹ (1–365)" aria-label="Jump to amount" />
+        <button type="button" id="suggestBtn" title="Find largest remaining amount you can afford">Fit Budget:</button>
+        <input type="number" id="budgetInput" min="1" max="66795" placeholder="e.g. 120" aria-label="Available rupees" style="width: 96px;" />
+      </div>
+
+      <div class="group">
+        <button type="button" id="undoBtn">Undo</button>
+        <button type="button" id="exportBtn">Export JSON</button>
+        <label class="btn-label" for="importFile">Import JSON</label>
+        <input type="file" id="importFile" class="hidden-input" accept="application/json" />
+        <button type="button" id="resetBtn" class="danger">Reset</button>
+      </div>
+    </section>
+
+    <main class="grid" id="grid" aria-label="Saving amounts 1 to 365"></main>
+
+    <section class="card log-section">
+      <div class="stat-label">Recent Activity</div>
+      <ul class="log-list" id="logList">
+        <li><span>No activity recorded yet.</span><span>—</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const MAX_DAY = 365;
+    const TOTAL_GOAL = (MAX_DAY * (MAX_DAY + 1)) / 2; // 66795
+    const STORAGE_KEY = "rupee_365_tracker_v1";
+
+    const fmtINR = (n) => "₹" + Number(n).toLocaleString("en-IN");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { done: [], log: [] };
+        const parsed = JSON.parse(raw);
+        const done = Array.isArray(parsed.done)
+          ? parsed.done.filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_DAY)
+          : [];
+        const log = Array.isArray(parsed.log) ? parsed.log.slice(0, 100) : [];
+        return { done: [...new Set(done)], log };
+      } catch {
+        return { done: [], log: [] };
+      }
+    }
+
+    let state = loadState();
+    let doneSet = new Set(state.done);
+    let currentFilter = "all";
+    let highlightedAmt = null;
+
+    const gridEl = document.getElementById("grid");
+    const totalSavedEl = document.getElementById("totalSaved");
+    const totalRemainingEl = document.getElementById("totalRemaining");
+    const savedPctEl = document.getElementById("savedPct");
+    const daysRemainingEl = document.getElementById("daysRemaining");
+    const daysDoneEl = document.getElementById("daysDone");
+    const lastActionEl = document.getElementById("lastAction");
+    const progressLabelEl = document.getElementById("progressLabel");
+    const progressBarEl = document.getElementById("progressBar");
+    const logListEl = document.getElementById("logList");
+    const saveStatusEl = document.getElementById("saveStatus");
+
+    function persist() {
+      state.done = [...doneSet].sort((a, b) => a - b);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveStatusEl.textContent = "Saved locally";
+    }
+
+    function buildGrid() {
+      const frag = document.createDocumentFragment();
+      for (let i = 1; i <= MAX_DAY; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        btn.dataset.amt = String(i);
+        btn.setAttribute("aria-pressed", "false");
+        btn.innerHTML = `<span class="amt">${i}</span><span class="tag">₹${i}</span>`;
+        btn.addEventListener("click", () => toggleAmount(i));
+        frag.appendChild(btn);
+      }
+      gridEl.appendChild(frag);
+    }
+
+    function toggleAmount(amt) {
+      const nowDone = !doneSet.has(amt);
+      if (nowDone) {
+        doneSet.add(amt);
+      } else {
+        doneSet.delete(amt);
+      }
+      const timestamp = new Date().toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      state.log.unshift({
+        amt,
+        action: nowDone ? "saved" : "restored",
+        time: timestamp
+      });
+      state.log = state.log.slice(0, 100);
+      if (highlightedAmt === amt) highlightedAmt = null;
+      persist();
+      render();
+    }
+
+    function render() {
+      let saved = 0;
+      doneSet.forEach((n) => { saved += n; });
+      const remaining = TOTAL_GOAL - saved;
+      const doneCount = doneSet.size;
+      const leftCount = MAX_DAY - doneCount;
+      const pct = ((saved / TOTAL_GOAL) * 100).toFixed(1);
+
+      totalSavedEl.textContent = fmtINR(saved);
+      totalRemainingEl.textContent = fmtINR(remaining);
+      savedPctEl.textContent = `${pct}% of ${fmtINR(TOTAL_GOAL)}`;
+      daysRemainingEl.textContent = `${leftCount} ${leftCount === 1 ? "amount" : "amounts"} left`;
+      daysDoneEl.textContent = `${doneCount} / ${MAX_DAY}`;
+      progressLabelEl.textContent = `${fmtINR(saved)} / ${fmtINR(TOTAL_GOAL)}`;
+      progressBarEl.style.width = `${(saved / TOTAL_GOAL) * 100}%`;
+
+      if (state.log.length > 0) {
+        const latest = state.log[0];
+        lastActionEl.textContent = `${latest.action === "saved" ? "Crossed off" : "Restored"} ₹${latest.amt}`;
+      } else {
+        lastActionEl.textContent = "No entries yet";
+      }
+
+      const query = document.getElementById("searchInput").value.trim();
+      for (const tile of gridEl.children) {
+        const amt = Number(tile.dataset.amt);
+        const isDone = doneSet.has(amt);
+        tile.classList.toggle("done", isDone);
+        tile.classList.toggle("highlight", highlightedAmt === amt);
+        tile.setAttribute("aria-pressed", String(isDone));
+
+        let visible = true;
+        if (currentFilter === "remaining" && isDone) visible = false;
+        if (currentFilter === "done" && !isDone) visible = false;
+        if (query && !String(amt).includes(query)) visible = false;
+        tile.style.display = visible ? "" : "none";
+      }
+
+      if (state.log.length === 0) {
+        logListEl.innerHTML = "<li><span>No activity recorded yet.</span><span>—</span></li>";
+      } else {
+        logListEl.innerHTML = state.log
+          .slice(0, 25)
+          .map((entry) => {
+            const verb = entry.action === "saved" ? "Saved & crossed off" : "Restored";
+            return `<li><span>${verb} <strong>${fmtINR(entry.amt)}</strong></span><span>${entry.time}</span></li>`;
+          })
+          .join("");
+      }
+    }
+
+    document.getElementById("filterGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-filter]");
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll("#filterGroup button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => {
+      highlightedAmt = null;
+      render();
+    });
+
+    document.getElementById("suggestBtn").addEventListener("click", () => {
+      const budget = Number(document.getElementById("budgetInput").value);
+      if (!Number.isFinite(budget) || budget < 1) return;
+      const cap = Math.min(MAX_DAY, Math.floor(budget));
+      let match = null;
+      for (let n = cap; n >= 1; n--) {
+        if (!doneSet.has(n)) {
+          match = n;
+          break;
+        }
+      }
+      highlightedAmt = match;
+      currentFilter = "all";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll("#filterGroup button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.filter === "all");
+      });
+      render();
+      if (match !== null) {
+        const target = gridEl.querySelector(`.tile[data-amt="${match}"]`);
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = state.log.shift();
+      if (!last) return;
+      if (last.action === "saved") {
+        doneSet.delete(last.amt);
+      } else {
+        doneSet.add(last.amt);
+      }
+      persist();
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        done: [...doneSet].sort((a, b) => a - b),
+        log: state.log
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rupee-365-tracker.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.done)) throw new Error("Invalid format");
+        doneSet = new Set(parsed.done.filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_DAY));
+        state.log = Array.isArray(parsed.log) ? parsed.log.slice(0, 100) : [];
+        persist();
+        render();
+      } catch {
+        saveStatusEl.textContent = "Invalid JSON file";
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all crossed-off amounts and activity history?")) return;
+      doneSet.clear();
+      state.log = [];
+      highlightedAmt = null;
+      persist();
+      render();
+    });
+
+    buildGrid();
+    render();
+  </script>
+</body>
+</html>
