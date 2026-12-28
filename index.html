@@ -48,6 +48,8 @@
       box-sizing: border-box;
     }
 
+    [hidden] { display: none !important; }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -505,18 +507,33 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-swatch { width: 9px; height: 9px; border-radius: 3px; background: #e9eeec; }
     .legend-swatch.completed { background: #75c59c; }
-    .legend-swatch.skipped { background: #dc948d; }
-    .calendar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .month-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-    .month-title { margin: 0 0 12px; font-size: 13px; font-weight: 750; }
-    .month-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .weekday { display: grid; height: 24px; place-items: center; color: var(--muted); font-size: 9px; font-weight: 700; }
-    .calendar-day { display: grid; aspect-ratio: 1; min-width: 0; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; font-size: 10px; font-variant-numeric: tabular-nums; }
-    .calendar-day:hover { outline: 1px solid #9db9ad; }
-    .calendar-day.completed { background: #bce7ce; color: #15583b; }
-    .calendar-day.skipped { background: #f0c5c1; color: #803c38; }
-    .calendar-day.outside { color: #9aa5a9; background: #f1f3f2; }
+    .legend-swatch.skipped { background: #d3a64e; }
+    .calendar-panel { overflow: hidden; padding: 24px; }
+    .calendar-pager { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .calendar-nav-button { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--navy); cursor: pointer; }
+    .calendar-nav-button:hover:not(:disabled) { border-color: #9ab9aa; background: var(--surface-soft); }
+    .calendar-nav-button:disabled { color: #aab4b6; cursor: default; opacity: .55; }
+    .calendar-nav-button svg { width: 19px; height: 19px; }
+    .calendar-month-heading { min-width: 0; text-align: center; }
+    .calendar-month-title { margin: 0; color: var(--navy); font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 500; letter-spacing: 0; }
+    .calendar-month-indicator { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .calendar-swipe-region { touch-action: pan-y; user-select: none; }
+    .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .calendar-weekdays { margin-bottom: 7px; }
+    .weekday { display: grid; min-width: 0; height: 28px; place-items: center; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .calendar-grid { gap: 6px; }
+    .calendar-empty { display: block; min-width: 0; height: clamp(44px, 6vw, 72px); }
+    .calendar-day { display: grid; width: 100%; min-width: 0; height: clamp(44px, 6vw, 72px); place-items: center; border: 1px solid transparent; border-radius: 10px; background: #f0f3f2; color: #5f7077; cursor: pointer; font-size: 13px; font-variant-numeric: tabular-nums; transition: background .15s, border-color .15s, transform .15s; }
+    .calendar-day:hover { transform: translateY(-1px); border-color: #9db9ad; }
+    .calendar-day.completed { background: #d9f0e2; color: #15583b; }
+    .calendar-day.skipped { background: #fbf0d9; color: #805913; }
     .calendar-day.today { box-shadow: inset 0 0 0 1.5px var(--navy); font-weight: 800; }
+    .calendar-day.selected { outline: 2px solid var(--navy); outline-offset: 1px; }
+    .calendar-legend { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .calendar-enter-next { animation: calendarEnterNext .22s ease-out; }
+    .calendar-enter-previous { animation: calendarEnterPrevious .22s ease-out; }
+    @keyframes calendarEnterNext { from { opacity: .55; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes calendarEnterPrevious { from { opacity: .55; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
     .analytics-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .8fr); gap: 14px; }
     .chart-wrap { min-height: 245px; }
     .chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -560,6 +577,8 @@
     .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
     .dialog-title { margin: 0; font-size: 18px; font-weight: 760; }
     .dialog-subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .calendar-detail-amount { display: flex; align-items: baseline; gap: 9px; margin-top: 18px; padding: 14px; border: 1px solid #dcece4; border-radius: 10px; background: #f5faf7; color: var(--muted); font-size: 11px; }
+    .calendar-detail-amount strong { color: var(--navy); font-size: 25px; font-weight: 760; font-variant-numeric: tabular-nums; }
     .dialog-close { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 20px; }
     .status-select { width: 100%; margin-top: 20px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
@@ -599,8 +618,12 @@
       .day-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
       .day-tile { min-height: 72px; padding: 7px; }
       .tile-amount { font-size: 12px; }
-      .calendar-grid { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; }
-      .month-card { padding: 12px; }
+      .calendar-panel { padding: 16px; }
+      .calendar-pager { margin-bottom: 16px; }
+      .calendar-month-title { font-size: 23px; }
+      .calendar-weekdays, .calendar-grid { gap: 4px; }
+      .calendar-day, .calendar-empty { height: 46px; }
+      .calendar-legend { justify-content: center; }
       .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
       .achievement { min-height: 132px; padding: 14px; }
       .mobile-nav {
@@ -625,12 +648,26 @@
       .hero-amount { font-size: 31px; }
       .metric-card { padding: 12px; }
       .metric-value { font-size: 18px; }
-      .calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calendar-panel { padding: 12px; }
+      .calendar-pager { grid-template-columns: 42px minmax(0, 1fr) 42px; gap: 7px; }
+      .calendar-nav-button { width: 42px; height: 42px; }
+      .calendar-month-title { font-size: 21px; }
+      .calendar-month-indicator { font-size: 10px; }
+      .calendar-weekdays, .calendar-grid { gap: 2px; }
+      .calendar-weekdays { margin-bottom: 5px; }
+      .weekday { height: 25px; font-size: 9px; }
+      .calendar-day, .calendar-empty { height: 44px; }
+      .calendar-day { border-radius: 8px; font-size: 12px; }
       .mobile-nav { padding-right: 2px; padding-left: 2px; }
       .mobile-nav .nav-link { font-size: 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 760px) {
+      dialog[open] { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: min(80vh, 620px); margin: 0; overflow-y: auto; border-right: 0; border-bottom: 0; border-left: 0; border-radius: 18px 18px 0 0; }
+      dialog[open] .dialog-inner { padding-bottom: calc(22px + env(safe-area-inset-bottom)); animation: sheetEnter .2s ease-out; }
+      @keyframes sheetEnter { from { transform: translateY(18px); opacity: .7; } to { transform: translateY(0); opacity: 1; } }
     }
   </style>
 </head>
@@ -980,7 +1017,9 @@
         shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
         fire: '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-11-2 2-3 4-3 6-2-1-3-3-3-5-2 3-4 6-4 10a7 7 0 0 0 7 7Z"/><path d="M12 22a3 3 0 0 0 3-3c0-2-2-3-3-5-1 2-3 3-3 5a3 3 0 0 0 3 3Z"/>',
         upload: '<path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/>',
-        close: '<path d="m18 6-12 12M6 6l12 12"/>'
+        close: '<path d="m18 6-12 12M6 6l12 12"/>',
+        chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+        chevronRight: '<path d="m9 18 6-6-6-6"/>'
       };
       const icon = (name, extra = "") => `<svg class="${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || iconPaths.sparkle}</svg>`;
       const blankState = () => ({ version: 2, startDate: CHALLENGE_START, entries: {}, history: [], reminder: { enabled: false, time: "20:00", lastDate: "" } });
@@ -1027,6 +1066,10 @@
       let activeView = "dashboard";
       let activeFilter = "all";
       let highlightedDay = null;
+      let calendarMonthIndex = 0;
+      let selectedCalendarDay = null;
+      let calendarPointerStart = null;
+      let suppressCalendarClick = false;
       let toastTimer;
       let lastObservedDate = todayISO();
       const app = $("#trackerApp");
@@ -1050,7 +1093,7 @@
           </div>
         </div>
         <nav class="mobile-nav" aria-label="Main navigation">${navLinks()}</nav>
-        <dialog id="dayDialog"><form id="dayForm" class="dialog-inner"><div class="dialog-head"><div><h2 class="dialog-title" id="dialogTitle">Saving day</h2><div class="dialog-subtitle" id="dialogSubtitle"></div></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div><input type="hidden" id="dialogDay"><label class="setting-name" for="dayStatus" style="display:block;margin-top:20px">Status</label><select class="control-select status-select" id="dayStatus"><option value="pending">Pending</option><option value="completed">Saved</option><option value="skipped">Skipped</option></select><div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>Cancel</button><button class="primary-button" type="submit">Save status</button></div></form></dialog>
+        <dialog id="dayDialog"><form id="dayForm" class="dialog-inner"><div class="dialog-head"><div><h2 class="dialog-title" id="dialogTitle">Selected date</h2><div class="dialog-subtitle" id="dialogSubtitle"></div></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div><input type="hidden" id="dialogDay"><div class="calendar-detail-amount" id="dialogAmount"><strong>₹1</strong><span>planned saving</span></div><label class="setting-name" for="dayStatus" style="display:block;margin-top:18px">Status</label><select class="control-select status-select" id="dayStatus"><option value="pending">Pending</option><option value="completed">Completed</option><option value="skipped">Missed</option></select><div class="dialog-actions"><button class="secondary-button button-small" type="button" id="dialogUndo" hidden>Undo change</button><button class="secondary-button button-small" type="button" data-close-dialog>Close</button><button class="primary-button button-small" type="submit">Save status</button></div></form></dialog>
         <input type="file" id="backupInput" class="hidden-input" accept="application/json,.json">
         <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
       document.querySelector("body > .app")?.remove();
@@ -1113,10 +1156,14 @@
       }
       function openDay(day) {
         if (!Number.isInteger(day) || day < 1 || day > MAX_DAY) return;
+        const scheduledDate = dateForDay(day);
         $("#dialogDay").value = String(day);
-        $("#dialogTitle").textContent = `Day ${day} · ${money(day)}`;
-        $("#dialogSubtitle").textContent = dateLabel(dateForDay(day));
+        $("#dialogTitle").textContent = dateLabel(scheduledDate);
+        $("#dialogSubtitle").textContent = `Saving day ${day}`;
+        $("#dialogAmount").innerHTML = `<strong>${money(day)}</strong><span>planned saving</span>`;
         $("#dayStatus").value = statusFor(day);
+        const latest = state.history[0];
+        $("#dialogUndo").hidden = !latest || latest.day !== day;
         $("#dayDialog").showModal();
       }
       function sectionHeading(title, description, right = "") { return `<div class="page-heading"><div><h1>${title}</h1><p>${description}</p></div>${right}</div>`; }
@@ -1154,29 +1201,39 @@
           <div class="challenge-summary"><span><strong>${data.count}</strong> saved</span><span><strong>${MAX_DAY - data.count - data.skipped}</strong> pending</span><span><strong>${data.skipped}</strong> skipped</span><span>Target <strong>${money(TARGET)}</strong></span></div>
           <section class="panel panel-pad"><div class="toolbar-panel"><div class="filter-row">${filterButtons}</div><div class="tool-row"><input class="control-input" type="search" id="challengeSearch" value="${query}" placeholder="Find day" aria-label="Search day number"><input class="control-input" type="number" id="budgetInput" min="1" max="${TARGET}" value="${budgetInput}" placeholder="Budget ₹" aria-label="Available budget"><button class="secondary-button button-small" type="button" id="fitBudget">Fit budget</button><button class="secondary-button button-small" type="button" id="undoButton" ${state.history.length ? "" : "disabled"}>Undo</button></div></div><div class="day-grid" id="dayGrid">${filtered.join("") || `<div class="empty-note" style="grid-column:1/-1">No days match this view.</div>`}</div></section>`;
       }
-      function renderCalendar() {
-        const start = parseDate(CHALLENGE_START);
-        const end = addDays(start, MAX_DAY - 1);
-        let cursor = new Date(start.getFullYear(), start.getMonth(), 1);
-        const months = [];
+      function renderCalendar(direction = 0) {
+        const monthDate = new Date(2027, calendarMonthIndex, 1);
+        const monthName = monthDate.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+        const firstWeekday = (monthDate.getDay() + 6) % 7;
+        const daysInMonth = new Date(2027, calendarMonthIndex + 1, 0).getDate();
         const today = todayISO();
-        while (cursor <= end) {
-          const year = cursor.getFullYear(), month = cursor.getMonth();
-          const firstDay = new Date(year, month, 1).getDay();
-          const daysInMonth = new Date(year, month + 1, 0).getDate();
-          let cells = Array.from({ length: firstDay }, () => `<span></span>`).join("");
-          for (let date = 1; date <= daysInMonth; date++) {
-            const value = new Date(year, month, date);
-            const dayIndex = dayForDate(value);
-            const status = dayIndex >= 1 && dayIndex <= MAX_DAY ? statusFor(dayIndex) : "outside";
-            const dayAttr = status === "outside" ? "" : `data-edit-day="${dayIndex}"`;
-            const title = status === "outside" ? dateLabel(value) : `Day ${dayIndex} · ${money(dayIndex)} · ${status}`;
-            cells += `<button class="calendar-day ${status}${dateISO(value) === today ? " today" : ""}" type="button" ${dayAttr} title="${title}" aria-label="${title}">${date}</button>`;
-          }
-          months.push(`<article class="month-card"><h2 class="month-title">${cursor.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</h2><div class="month-days">${["S", "M", "T", "W", "T", "F", "S"].map((day) => `<span class="weekday">${day}</span>`).join("")}${cells}</div></article>`);
-          cursor = new Date(year, month + 1, 1);
-        }
-        $("#view-calendar").innerHTML = `${sectionHeading("Challenge calendar", `${dateLabel(start)} – ${dateLabel(end)}. Select a day to update its status.`, `<div class="calendar-legend"><span class="legend-item"><i class="legend-swatch completed"></i>Saved</span><span class="legend-item"><i class="legend-swatch"></i>Pending</span><span class="legend-item"><i class="legend-swatch skipped"></i>Skipped</span></div>`)}<div class="calendar-grid">${months.join("")}</div>`;
+        const blanks = Array.from({ length: firstWeekday }, () => `<span class="calendar-empty" aria-hidden="true"></span>`).join("");
+        const days = Array.from({ length: daysInMonth }, (_, index) => {
+          const date = index + 1;
+          const value = new Date(2027, calendarMonthIndex, date);
+          const dayIndex = dayForDate(value);
+          const status = statusFor(dayIndex);
+          const statusLabel = status === "completed" ? "Completed" : status === "skipped" ? "Missed" : "Pending";
+          const label = `${dateLabel(value)}, saving day ${dayIndex}, ${money(dayIndex)}, ${statusLabel}`;
+          const classes = ["calendar-day", status, dateISO(value) === today ? "today" : "", dayIndex === selectedCalendarDay ? "selected" : ""].filter(Boolean).join(" ");
+          return `<button class="${classes}" type="button" data-edit-day="${dayIndex}" title="${label}" aria-label="${label}" aria-pressed="${dayIndex === selectedCalendarDay}">${date}</button>`;
+        }).join("");
+        const weekdays = [["Mon", "Monday"], ["Tue", "Tuesday"], ["Wed", "Wednesday"], ["Thu", "Thursday"], ["Fri", "Friday"], ["Sat", "Saturday"], ["Sun", "Sunday"]]
+          .map(([short, full]) => `<span class="weekday" aria-label="${full}" title="${full}">${short}</span>`).join("");
+        const enterClass = direction > 0 ? "calendar-enter-next" : direction < 0 ? "calendar-enter-previous" : "";
+        $("#view-calendar").innerHTML = `${sectionHeading("Challenge calendar", "January–December 2027 · Select a date to view or update its saving.")}
+          <section class="panel calendar-panel ${enterClass}">
+            <div class="calendar-pager"><button class="calendar-nav-button" type="button" data-calendar-step="-1" aria-label="Previous month" title="Previous month" ${calendarMonthIndex === 0 ? "disabled" : ""}>${icon("chevronLeft")}</button><div class="calendar-month-heading"><h2 class="calendar-month-title" id="calendarMonthTitle">${monthName}</h2><span class="calendar-month-indicator" id="calendarMonthIndicator">${monthName} — ${calendarMonthIndex + 1}/12</span></div><button class="calendar-nav-button" type="button" data-calendar-step="1" aria-label="Next month" title="Next month" ${calendarMonthIndex === 11 ? "disabled" : ""}>${icon("chevronRight")}</button></div>
+            <div class="calendar-swipe-region" id="calendarSwipeRegion"><div class="calendar-weekdays">${weekdays}</div><div class="calendar-grid">${blanks}${days}</div></div>
+            <div class="calendar-legend"><span class="legend-item"><i class="legend-swatch completed"></i>Completed</span><span class="legend-item"><i class="legend-swatch"></i>Pending</span><span class="legend-item"><i class="legend-swatch skipped"></i>Missed</span></div>
+          </section>`;
+      }
+      function changeCalendarMonth(step) {
+        const nextMonth = Math.max(0, Math.min(11, calendarMonthIndex + step));
+        if (nextMonth === calendarMonthIndex) return;
+        calendarMonthIndex = nextMonth;
+        selectedCalendarDay = null;
+        renderCalendar(step);
       }
       function renderAnalytics() {
         const totalsByMonth = new Map();
@@ -1288,12 +1345,21 @@
         toast(`A quick reminder: today’s planned saving is ${money(day)}.`);
       }
       app.addEventListener("click", async (event) => {
+        if (suppressCalendarClick && event.target.closest(".calendar-day")) { suppressCalendarClick = false; return; }
         const viewLink = event.target.closest("[data-view-link]");
         if (viewLink) { goTo(viewLink.dataset.viewLink); return; }
         const go = event.target.closest("[data-go]");
         if (go) { goTo(go.dataset.go); return; }
+        const monthStep = event.target.closest("[data-calendar-step]");
+        if (monthStep) { changeCalendarMonth(Number(monthStep.dataset.calendarStep)); return; }
         const edit = event.target.closest("[data-edit-day]");
-        if (edit) { openDay(Number(edit.dataset.editDay)); return; }
+        if (edit) {
+          if (edit.classList.contains("calendar-day")) {
+            selectedCalendarDay = Number(edit.dataset.editDay);
+            renderCalendar();
+          }
+          openDay(Number(edit.dataset.editDay)); return;
+        }
         const filter = event.target.closest("[data-filter]");
         if (filter) { activeFilter = filter.dataset.filter; renderChallenge(); return; }
         if (event.target.closest("#fitBudget")) {
@@ -1315,6 +1381,21 @@
           state.entries = {}; state.history = []; persist(); renderAll(); toast("Challenge progress reset."); return;
         }
       });
+      app.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest("#calendarSwipeRegion")) return;
+        calendarPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+      });
+      app.addEventListener("pointerup", (event) => {
+        if (!calendarPointerStart || event.pointerId !== calendarPointerStart.pointerId) return;
+        const deltaX = event.clientX - calendarPointerStart.x;
+        const deltaY = event.clientY - calendarPointerStart.y;
+        calendarPointerStart = null;
+        if (Math.abs(deltaX) < 52 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+        suppressCalendarClick = true;
+        changeCalendarMonth(deltaX < 0 ? 1 : -1);
+        setTimeout(() => { suppressCalendarClick = false; }, 250);
+      });
+      app.addEventListener("pointercancel", () => { calendarPointerStart = null; });
       app.addEventListener("input", (event) => {
         if (event.target.id === "challengeSearch") {
           const value = event.target.value;
@@ -1342,6 +1423,11 @@
         setStatus(day, status);
       });
       app.addEventListener("click", (event) => { if (event.target.closest("[data-close-dialog]")) $("#dayDialog").close(); });
+      app.addEventListener("click", (event) => {
+        if (!event.target.closest("#dialogUndo")) return;
+        $("#dayDialog").close();
+        undo();
+      });
       $("#backupInput").addEventListener("change", async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
