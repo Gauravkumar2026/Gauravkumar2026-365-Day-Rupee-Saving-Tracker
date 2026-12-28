@@ -940,6 +940,7 @@
       "use strict";
       const MAX_DAY = 365;
       const TARGET = 66795;
+      const CHALLENGE_START = "2027-01-01";
       const STORAGE_KEY = "rupee_365_tracker_v1";
       const APP_KEY = "rupee_365_tracker_v2";
       const $ = (selector, root = document) => root.querySelector(selector);
@@ -963,6 +964,7 @@
         return result;
       };
       const dateLabel = (date) => date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      const localCalendarOrdinal = (date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
       const iconPaths = {
         home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
         grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -981,12 +983,10 @@
         close: '<path d="m18 6-12 12M6 6l12 12"/>'
       };
       const icon = (name, extra = "") => `<svg class="${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || iconPaths.sparkle}</svg>`;
-      const blankState = () => ({ version: 2, startDate: todayISO(), entries: {}, history: [], reminder: { enabled: false, time: "20:00", lastDate: "" } });
+      const blankState = () => ({ version: 2, startDate: CHALLENGE_START, entries: {}, history: [], reminder: { enabled: false, time: "20:00", lastDate: "" } });
       const validStatus = (value) => ["pending", "completed", "skipped"].includes(value);
       function normalizeState(raw) {
         const clean = blankState();
-        const start = parseDate(raw?.startDate);
-        if (start) clean.startDate = dateISO(start);
         clean.entries = {};
         const source = raw?.entries && typeof raw.entries === "object" && !Array.isArray(raw.entries) ? raw.entries : {};
         for (const [key, value] of Object.entries(source)) {
@@ -1028,6 +1028,7 @@
       let activeFilter = "all";
       let highlightedDay = null;
       let toastTimer;
+      let lastObservedDate = todayISO();
       const app = $("#trackerApp");
       app.innerHTML = `
         <div class="shell">
@@ -1058,8 +1059,8 @@
         const items = [["dashboard", "Overview", "home"], ["challenge", "Challenge", "grid"], ["calendar", "Calendar", "calendar"], ["analytics", "Analytics", "chart"], ["achievements", "Awards", "award"], ["settings", "Settings", "settings"]];
         return items.map(([view, label, glyph]) => `<button class="nav-link${view === "dashboard" ? " active" : ""}" type="button" data-view-link="${view}" aria-label="${label}">${icon(glyph)}<span>${label}</span></button>`).join("");
       }
-      function dateForDay(day) { return addDays(parseDate(state.startDate), day - 1); }
-      function dayForDate(date) { return Math.floor((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - parseDate(state.startDate)) / 86400000) + 1; }
+      function dateForDay(day) { return addDays(parseDate(CHALLENGE_START), day - 1); }
+      function dayForDate(date) { return localCalendarOrdinal(date) - localCalendarOrdinal(parseDate(CHALLENGE_START)) + 1; }
       function statusFor(day) { return state.entries[day]?.status || "pending"; }
       function totals() {
         const completed = Object.entries(state.entries).filter(([, entry]) => entry.status === "completed").map(([day]) => Number(day));
@@ -1125,15 +1126,15 @@
         const pct = Math.min(100, data.saved / TARGET * 100);
         const ordinal = dayForDate(new Date());
         const currentDay = Math.max(1, Math.min(MAX_DAY, ordinal));
-        const dateState = ordinal < 1 ? `Starts ${dateLabel(parseDate(state.startDate))}` : ordinal > MAX_DAY ? "Challenge complete" : `Day ${currentDay} · ${dateLabel(dateForDay(currentDay))}`;
+        const dateState = ordinal < 1 ? `Upcoming · starts ${dateLabel(parseDate(CHALLENGE_START))}` : ordinal > MAX_DAY ? "Challenge complete" : `Day ${currentDay} · ${dateLabel(dateForDay(currentDay))}`;
         const dayState = ordinal >= 1 && ordinal <= MAX_DAY ? statusFor(currentDay) : "pending";
         const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
         const quoteList = ["Small steps, repeated, become remarkable progress.", "A steady habit is stronger than a perfect day.", "Every rupee you set aside is a promise kept to yourself.", "Progress grows quietly, one day at a time."];
         const quote = quoteList[Math.floor(new Date().getDate() / 7) % quoteList.length];
         $("#view-dashboard").innerHTML = `${sectionHeading(greeting, "Your plan is simple: save the amount for each day, at your own pace.", `<button class="secondary-button button-small" type="button" data-go="challenge">View challenge ${icon("grid", "button-icon")}</button>`)}
           <section class="panel hero-panel"><div class="hero-top"><div><div class="hero-label">Total saved this challenge</div><div class="hero-amount">${money(data.saved)}</div><div class="hero-target">Annual target ${money(TARGET)}</div></div><div class="hero-percent" aria-label="${pct.toFixed(1)} percent complete">${pct.toFixed(1)}%</div></div><div class="hero-progress" role="progressbar" aria-label="Annual savings target" aria-valuemin="0" aria-valuemax="${TARGET}" aria-valuenow="${data.saved}"><span style="width:${pct}%"></span></div><div class="hero-bottom"><span>${data.count} of ${MAX_DAY} days completed</span><span>${money(TARGET - data.saved)} remaining</span></div></section>
-          <div class="metric-grid"><article class="metric-card"><div class="metric-label">Remaining target</div><div class="metric-value">${money(TARGET - data.saved)}</div><div class="metric-note">${MAX_DAY - data.count} saving days to go</div></article><article class="metric-card"><div class="metric-label">Current saving day</div><div class="metric-value">${ordinal < 1 ? "Starts soon" : ordinal > MAX_DAY ? "Done" : `Day ${currentDay}`}</div><div class="metric-note">${dateState}</div></article><article class="metric-card"><div class="metric-label">Current streak</div><div class="metric-value">${streak.current} days</div><div class="metric-note">Best streak ${streak.best} days</div></article><article class="metric-card"><div class="metric-label">Daily saving progress</div><div class="metric-value">${ordinal >= 1 && ordinal <= MAX_DAY ? (dayState === "completed" ? "Saved" : dayState === "skipped" ? "Skipped" : money(currentDay)) : "—"}</div><div class="metric-note">${ordinal >= 1 && ordinal <= MAX_DAY ? (dayState === "completed" ? "Today's amount recorded" : `${money(currentDay)} planned for today`) : "No active saving day"}</div></article></div>
-          <div class="two-column"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Today’s plan</h2><button class="text-link" type="button" data-go="calendar">Open calendar</button></div><div class="daily-card"><div><div class="daily-kicker">${dateState}</div><div class="daily-value">${ordinal >= 1 && ordinal <= MAX_DAY ? money(currentDay) : ordinal < 1 ? money(1) : "Challenge complete"}</div><div class="daily-caption">${ordinal >= 1 && ordinal <= MAX_DAY && dayState === "completed" ? "You have recorded today’s saving." : ordinal >= 1 && ordinal <= MAX_DAY && dayState === "skipped" ? "Today is marked as skipped." : ordinal < 1 ? "Your first scheduled amount is ready." : ordinal > MAX_DAY ? "Your 365-day plan is complete." : "One small contribution keeps your plan moving."}</div></div>${ordinal >= 1 && ordinal <= MAX_DAY ? `<button class="primary-button button-small" type="button" data-edit-day="${currentDay}">${dayState === "completed" ? "Edit entry" : "Record saving"}</button>` : ""}</div><div class="quote">“${quote}”</div></section><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Consistency</h2>${icon("fire", "button-icon")}</div><div class="streak-list"><div class="streak-row"><span class="streak-name">Current saving streak</span><span class="streak-value">${streak.current} days</span></div><div class="streak-row"><span class="streak-name">Personal best</span><span class="streak-value">${streak.best} days</span></div><div class="streak-row"><span class="streak-name">Days marked skipped</span><span class="streak-value">${data.skipped}</span></div></div><div class="quote">${streak.current >= 7 ? "A week of consistency. Keep that rhythm." : `${7 - Math.min(6, streak.current)} completed days to your 7-day streak milestone.`}</div></section></div>`;
+          <div class="metric-grid"><article class="metric-card"><div class="metric-label">Remaining target</div><div class="metric-value">${money(TARGET - data.saved)}</div><div class="metric-note">${MAX_DAY - data.count} saving days to go</div></article><article class="metric-card"><div class="metric-label">Current saving day</div><div class="metric-value">${ordinal < 1 ? "Upcoming" : ordinal > MAX_DAY ? "Completed" : `Day ${currentDay}`}</div><div class="metric-note">${dateState}</div></article><article class="metric-card"><div class="metric-label">Current streak</div><div class="metric-value">${streak.current} days</div><div class="metric-note">Best streak ${streak.best} days</div></article><article class="metric-card"><div class="metric-label">Daily saving progress</div><div class="metric-value">${ordinal < 1 ? "Upcoming" : ordinal > MAX_DAY ? "Completed" : dayState === "completed" ? "Saved" : dayState === "skipped" ? "Skipped" : money(currentDay)}</div><div class="metric-note">${ordinal < 1 ? "Challenge starts January 1, 2027." : ordinal > MAX_DAY ? "The 2027 challenge has ended." : dayState === "completed" ? "Today's amount recorded" : `${money(currentDay)} planned for today`}</div></article></div>
+          <div class="two-column"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Today’s plan</h2><button class="text-link" type="button" data-go="calendar">Open calendar</button></div><div class="daily-card"><div><div class="daily-kicker">${dateState}</div><div class="daily-value">${ordinal >= 1 && ordinal <= MAX_DAY ? money(currentDay) : ordinal < 1 ? money(1) : "Challenge complete"}</div><div class="daily-caption">${ordinal >= 1 && ordinal <= MAX_DAY && dayState === "completed" ? "You have recorded today’s saving." : ordinal >= 1 && ordinal <= MAX_DAY && dayState === "skipped" ? "Today is marked as skipped." : ordinal < 1 ? "The challenge begins Friday, January 1, 2027." : ordinal > MAX_DAY ? "Your 2027 challenge is complete." : "One small contribution keeps your plan moving."}</div></div>${ordinal >= 1 && ordinal <= MAX_DAY ? `<button class="primary-button button-small" type="button" data-edit-day="${currentDay}">${dayState === "completed" ? "Edit entry" : "Record saving"}</button>` : ""}</div><div class="quote">“${quote}”</div></section><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Consistency</h2>${icon("fire", "button-icon")}</div><div class="streak-list"><div class="streak-row"><span class="streak-name">Current saving streak</span><span class="streak-value">${streak.current} days</span></div><div class="streak-row"><span class="streak-name">Personal best</span><span class="streak-value">${streak.best} days</span></div><div class="streak-row"><span class="streak-name">Days marked skipped</span><span class="streak-value">${data.skipped}</span></div></div><div class="quote">${streak.current >= 7 ? "A week of consistency. Keep that rhythm." : `${7 - Math.min(6, streak.current)} completed days to your 7-day streak milestone.`}</div></section></div>`;
       }
       function renderChallenge() {
         const data = totals();
@@ -1154,7 +1155,7 @@
           <section class="panel panel-pad"><div class="toolbar-panel"><div class="filter-row">${filterButtons}</div><div class="tool-row"><input class="control-input" type="search" id="challengeSearch" value="${query}" placeholder="Find day" aria-label="Search day number"><input class="control-input" type="number" id="budgetInput" min="1" max="${TARGET}" value="${budgetInput}" placeholder="Budget ₹" aria-label="Available budget"><button class="secondary-button button-small" type="button" id="fitBudget">Fit budget</button><button class="secondary-button button-small" type="button" id="undoButton" ${state.history.length ? "" : "disabled"}>Undo</button></div></div><div class="day-grid" id="dayGrid">${filtered.join("") || `<div class="empty-note" style="grid-column:1/-1">No days match this view.</div>`}</div></section>`;
       }
       function renderCalendar() {
-        const start = parseDate(state.startDate);
+        const start = parseDate(CHALLENGE_START);
         const end = addDays(start, MAX_DAY - 1);
         let cursor = new Date(start.getFullYear(), start.getMonth(), 1);
         const months = [];
@@ -1212,8 +1213,8 @@
           if (day % 12 === 0 || day === MAX_DAY) points.push({ day, value: cumulative });
         }
         const linePoints = points.map((point, index) => `${index * (300 / Math.max(1, points.length - 1))},${94 - point.value / TARGET * 75}`).join(" ");
-        $("#view-analytics").innerHTML = `${sectionHeading("Savings analytics", "A clear picture of your pace, consistency, and progress.")}
-          <div class="analytics-grid"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Monthly savings</h2><span class="metric-note">By scheduled challenge month</span></div><div class="chart-total">Saved ${money(data.saved)} to date</div><div class="chart-bars" role="img" aria-label="Monthly savings chart">${bars}</div></section><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">This week</h2>${icon("calendar", "button-icon")}</div><div class="streak-row"><span class="streak-name">Saved so far</span><span class="streak-value">${money(weekSaved)}</span></div><div class="metric-note">of ${money(weekGoal)} planned this week</div><div class="weekly-line">${week.join("")}</div></section>
+        $("#view-analytics").innerHTML = `${sectionHeading("2027 savings analytics", "A clear picture of your pace, consistency, and progress.")}
+          <div class="analytics-grid"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Monthly savings</h2><span class="metric-note">January–December 2027</span></div><div class="chart-total">Saved ${money(data.saved)} to date</div><div class="chart-bars" role="img" aria-label="2027 monthly savings chart">${bars}</div></section><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">This week</h2>${icon("calendar", "button-icon")}</div><div class="streak-row"><span class="streak-name">Saved so far</span><span class="streak-value">${money(weekSaved)}</span></div><div class="metric-note">of ${money(weekGoal)} planned this week</div><div class="weekly-line">${week.join("")}</div></section>
           <section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Total saved over time</h2><span class="metric-note">Cumulative</span></div><div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 320 115" role="img" aria-label="Cumulative savings over the challenge"><path d="M10 95H310M10 57H310M10 19H310" stroke="#e7edeb" stroke-width="1"/><polyline points="${linePoints}" fill="none" stroke="#17815b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="10" y="110">Day 1</text><text x="280" y="110">Day 365</text><text x="12" y="14">${money(data.saved)}</text></svg></div></section><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">At a glance</h2>${icon("chart", "button-icon")}</div><div class="streak-list"><div class="streak-row"><span class="streak-name">Completion rate</span><span class="streak-value">${(data.count / MAX_DAY * 100).toFixed(1)}%</span></div><div class="streak-row"><span class="streak-name">Current streak</span><span class="streak-value">${streak.current} days</span></div><div class="streak-row"><span class="streak-name">Best month</span><span class="streak-value">${bestMonth.value ? `${bestMonth.label} · ${money(bestMonth.value)}` : "—"}</span></div><div class="streak-row"><span class="streak-name">Target remaining</span><span class="streak-value">${money(TARGET - data.saved)}</span></div></div></section></div>`;
       }
       function renderAchievements() {
@@ -1231,8 +1232,8 @@
           <div class="achievement-grid">${cards}</div><div class="two-column"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">7-day sprint</h2><span class="streak-value">${Math.min(7, streak.current)} / 7</span></div><p class="setting-help">Build a week of consistency by saving on seven scheduled days in a row.</p><div class="achievement-progress"><span style="width:${Math.min(100, streak.current / 7 * 100)}%"></span></div></section><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">30-day commitment</h2><span class="streak-value">${Math.min(30, streak.current)} / 30</span></div><p class="setting-help">A longer streak is built one planned amount at a time.</p><div class="achievement-progress"><span style="width:${Math.min(100, streak.current / 30 * 100)}%"></span></div></section></div>`;
       }
       function renderSettings() {
-        $("#view-settings").innerHTML = `${sectionHeading("Settings & backup", "Manage your schedule, reminders, and local data.")}
-          <div class="settings-grid"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Challenge schedule</h2>${icon("calendar", "button-icon")}</div><label class="setting-name" for="startDateInput">Start date</label><div class="setting-help">Changing this moves the scheduled dates for all 365 saving days.</div><input class="control-input" style="width:100%;margin-top:10px" type="date" id="startDateInput" value="${state.startDate}"><button class="primary-button button-small" type="button" id="saveStartDate" style="margin-top:10px">Save start date</button><div class="notice">The target is fixed at ${money(TARGET)}. Day 1 is ₹1; Day 365 is ₹365.</div></section>
+        $("#view-settings").innerHTML = `${sectionHeading("Settings & backup", "Manage your reminders and local challenge data.")}
+          <div class="settings-grid"><section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">2027 challenge schedule</h2>${icon("calendar", "button-icon")}</div><div class="setting-row"><div><div class="setting-name">Challenge period</div><div class="setting-help">Friday, January 1 – Friday, December 31, 2027</div></div><span class="streak-value">365 days</span></div><div class="notice">The schedule is fixed for 2027. Day 1 is ₹1, Day 365 is ₹365, and the target is ${money(TARGET)}. Existing saved day records are preserved.</div></section>
           <section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Daily reminder</h2>${icon("bell", "button-icon")}</div><div class="setting-row"><div><div class="setting-name">Reminder while app is open</div><div class="setting-help">A local reminder can appear while this page is open.</div></div><input class="toggle" type="checkbox" id="reminderToggle" role="switch" aria-label="Enable daily reminder" ${state.reminder.enabled ? "checked" : ""}></div><div class="setting-row"><div><div class="setting-name">Reminder time</div><div class="setting-help">Uses your device’s local time.</div></div><input class="control-input" type="time" id="reminderTime" value="${state.reminder.time}"></div><div class="notice">No cloud sync or background push is used. Browser notifications require permission and the app to be open.</div></section>
           <section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Backup & reports</h2>${icon("shield", "button-icon")}</div><p class="setting-help">Your progress stays in this browser. Download a backup before changing devices.</p><div class="backup-actions"><button class="secondary-button button-small" type="button" id="exportJson">${icon("download", "button-icon")} Export JSON</button><button class="secondary-button button-small" type="button" id="importJson">${icon("upload", "button-icon")} Restore backup</button><button class="secondary-button button-small" type="button" id="exportCsv">${icon("download", "button-icon")} Download CSV</button></div><div class="notice">JSON includes your settings and activity history. CSV includes all 365 days and their status.</div></section>
           <section class="panel panel-pad"><div class="panel-title-row"><h2 class="panel-title">Reset challenge</h2>${icon("close", "button-icon")}</div><p class="setting-help">Clear all saved and skipped statuses and activity history. This cannot be undone.</p><div class="danger-zone"><button class="danger-button button-small" type="button" id="resetChallenge">Reset all progress</button></div></section></div>`;
@@ -1313,12 +1314,6 @@
           if (!confirm("Reset all saved and skipped days and clear activity history? This cannot be undone.")) return;
           state.entries = {}; state.history = []; persist(); renderAll(); toast("Challenge progress reset."); return;
         }
-        if (event.target.closest("#saveStartDate")) {
-          const value = $("#startDateInput").value;
-          if (!parseDate(value)) { toast("Choose a valid start date."); return; }
-          if (value !== state.startDate && !confirm("Changing the start date reschedules all 365 days. Your saved statuses will stay attached to their day numbers. Continue?")) return;
-          state.startDate = value; persist(); renderAll(); toast("Challenge schedule updated."); return;
-        }
       });
       app.addEventListener("input", (event) => {
         if (event.target.id === "challengeSearch") {
@@ -1371,7 +1366,14 @@
         navigator.serviceWorker.register(`./service-worker.js?app=${appName}`).catch(() => toast("Offline support could not be enabled on this connection."));
       }
       renderAll();
-      setInterval(checkReminder, 30000);
+      setInterval(() => {
+        const currentDate = todayISO();
+        if (currentDate !== lastObservedDate) {
+          lastObservedDate = currentDate;
+          renderAll();
+        }
+        checkReminder();
+      }, 30000);
       checkReminder();
       window.RupeeTracker = {
         target: TARGET,
