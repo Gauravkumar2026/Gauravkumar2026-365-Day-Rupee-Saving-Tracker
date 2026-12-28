@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "365-Day Rupee Saving Tracker",
+  "short_name": "Rupee 365",
+  "description": "A private, offline-ready personal savings challenge tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f7",
+  "theme_color": "#102b3f",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
